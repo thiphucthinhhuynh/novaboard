@@ -6,12 +6,10 @@ real database with per-user data isolation, no account creation required.
 
 ## Status
 
-🚧 **Planning complete — implementation not yet started.**
-
-This repository currently contains the initial project plan, database
-schema, and architecture documentation. Application code, dependencies, and
-the live deployment will follow in subsequent milestones (see
-[docs/roadmap.md](docs/roadmap.md)).
+🚧 **In development.** The project foundation, Supabase client, and
+anonymous guest authentication are implemented. The task board itself is
+not built yet. See [docs/roadmap.md](docs/roadmap.md) for milestone-by-
+milestone progress.
 
 ## Feature highlights
 
@@ -47,6 +45,8 @@ _Screenshots will be added once the UI is implemented._
 | _placeholder_ | _placeholder_ | _placeholder_ |
 
 ## Local setup
+
+Requires Node.js 20+ (see `.nvmrc`).
 
 ```bash
 # 1. Clone the repository
