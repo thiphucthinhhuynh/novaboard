@@ -1,0 +1,124 @@
+# NovaBoard
+
+A polished, personal Kanban task board. Create tasks, drag them across
+workflow stages, and keep track of priority and due dates — all backed by a
+real database with per-user data isolation, no account creation required.
+
+## Status
+
+🚧 **Planning complete — implementation not yet started.**
+
+This repository currently contains the initial project plan, database
+schema, and architecture documentation. Application code, dependencies, and
+the live deployment will follow in subsequent milestones (see
+[docs/roadmap.md](docs/roadmap.md)).
+
+## Feature highlights
+
+- Instant anonymous guest session — no sign-up, no password, your board is
+  private to you from the first visit
+- Drag-and-drop board across **To Do → In Progress → In Review → Done**
+- Create, edit, and delete tasks with title, description, priority, and due
+  date
+- Search by title and filter by priority
+- Due-soon / overdue indicators on task cards
+- At-a-glance board statistics (total, completed, overdue)
+- Responsive layout — horizontally scrollable columns on small screens
+- Clear loading, empty, and error states throughout
+
+## Tech stack
+
+- [React](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) + [Vite](https://vitejs.dev/)
+- [Tailwind CSS](https://tailwindcss.com/) for styling with design tokens
+- [Supabase](https://supabase.com/) — Postgres database, anonymous auth, Row Level Security
+- [dnd-kit](https://dndkit.com/) for drag-and-drop
+- [React Hook Form](https://react-hook-form.com/) + [Zod](https://zod.dev/) for form handling and validation
+- [Lucide React](https://lucide.dev/) icons
+- [date-fns](https://date-fns.org/) for date logic
+- [Vitest](https://vitest.dev/) + [React Testing Library](https://testing-library.com/react) for tests
+- Deployed on [Vercel](https://vercel.com/)
+
+## Screenshots
+
+_Screenshots will be added once the UI is implemented._
+
+| Board view | Task detail | Mobile view |
+| --- | --- | --- |
+| _placeholder_ | _placeholder_ | _placeholder_ |
+
+## Local setup
+
+```bash
+# 1. Clone the repository
+git clone <this-repo-url>
+cd novaboard
+
+# 2. Install dependencies
+npm install
+
+# 3. Configure environment variables (see below)
+cp .env.example .env
+
+# 4. Run the dev server
+npm run dev
+```
+
+### Environment variables
+
+Create a Supabase project, then copy `.env.example` to `.env` and fill in
+your project's public values:
+
+```bash
+VITE_SUPABASE_URL=your-project-url
+VITE_SUPABASE_ANON_KEY=your-anon-public-key
+```
+
+Only the public **anon** key is ever used by the frontend. The service role
+key is never required and must never be committed or exposed.
+
+Apply the database schema in [supabase/schema.sql](supabase/schema.sql) via
+the Supabase SQL editor before running the app.
+
+## Available scripts
+
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start the local development server |
+| `npm run build` | Type-check and build for production |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run the TypeScript compiler in check-only mode |
+| `npm run test` | Run the test suite with Vitest |
+| `npm run format` | Format the codebase with Prettier |
+
+## Architecture summary
+
+NovaBoard is a single-page React app that talks to Supabase directly from
+the client — there is no custom backend server. Supabase handles anonymous
+authentication, Postgres storage, and Row Level Security, which keeps the
+architecture small while still enforcing per-user data isolation at the
+database layer. See [docs/architecture.md](docs/architecture.md) for the
+full breakdown of data flow, component boundaries, and tradeoffs.
+
+## Security summary
+
+- Row Level Security is enabled on every user-owned table
+- Explicit `SELECT` / `INSERT` / `UPDATE` / `DELETE` policies scope every row
+  to `auth.uid()`
+- The frontend only ever uses the public anon key; the service role key is
+  never generated into client code or committed
+- All task input is validated with Zod before it reaches the database
+
+## Live deployment
+
+_Link will be added once the app is deployed: `<deployment-url-placeholder>`_
+
+## Future improvements
+
+- Task comments and a per-task activity timeline
+- Team members and multi-assignee support
+- Custom labels/tags with board filtering
+- Realtime multi-tab sync via Supabase Realtime
+
+## Author
+
+**Thi Phuc Thinh Huynh**
