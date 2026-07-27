@@ -42,7 +42,13 @@ direction before any implementation begins.
 - Two guest sessions cannot see each other's rows (verified manually)
 - No service role key present anywhere in the frontend
 
-**Status:** ⬜ Not started
+**Status:** 🔶 Code complete, pending live verification — the frontend
+foundation, centralized Supabase client, Zod-based env validation, and the
+guest session hook/loading/error states are implemented and covered by a
+passing build/lint/test run. Creating the actual Supabase project,
+applying `schema.sql`, enabling anonymous sign-in, and confirming
+two-guest row isolation against a live database are manual steps still to
+be done with real credentials.
 
 ---
 
@@ -107,33 +113,3 @@ add high-value focused enhancements.
 - README and architecture docs reflect the final implementation
 
 **Status:** ⬜ Not started
-
----
-
-## Personal working schedule
-
-This is a self-imposed pacing guide, not a hard commitment — milestones
-above are the actual unit of progress and review.
-
-**Day 1**
-- Planning, project setup, design foundation
-- Supabase schema, anonymous auth, RLS verification
-
-**Day 2**
-- Board layout
-- Task creation, editing, deletion
-- Database persistence
-
-**Day 3**
-- Drag-and-drop
-- Search and priority filtering
-- Due-date indicators
-- Board statistics
-
-**Day 4**
-- Responsive design
-- Loading, empty, and error states
-- Accessibility pass
-- High-value tests
-- Deployment
-- Documentation and final QA
