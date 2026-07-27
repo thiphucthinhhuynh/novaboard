@@ -1,5 +1,9 @@
 # NovaBoard
 
+![Status](https://img.shields.io/badge/status-in%20development-blue)
+
+[![Tech Stack](https://skillicons.dev/icons?i=ts,react,supabase,tailwind)](https://skillicons.dev)
+
 A polished, personal Kanban task board. Create tasks, drag them across
 workflow stages, and keep track of priority and due dates — all backed by a
 real database with per-user data isolation, no account creation required.
@@ -26,22 +30,25 @@ milestone progress.
 
 ## Tech stack
 
-- [React](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) + [Vite](https://vitejs.dev/)
-- [Tailwind CSS](https://tailwindcss.com/) for styling with design tokens
-- [Supabase](https://supabase.com/) — Postgres database, anonymous auth, Row Level Security
-- [dnd-kit](https://dndkit.com/) for drag-and-drop
-- [React Hook Form](https://react-hook-form.com/) + [Zod](https://zod.dev/) for form handling and validation
-- [Lucide React](https://lucide.dev/) icons
-- [date-fns](https://date-fns.org/) for date logic
-- [Vitest](https://vitest.dev/) + [React Testing Library](https://testing-library.com/react) for tests
-- Deployed on [Vercel](https://vercel.com/)
+| Category       | Technology                                                                                              |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+| Frontend       | [React](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Vite](https://vitejs.dev/) |
+| Styling        | [Tailwind CSS](https://tailwindcss.com/)                                                                |
+| Backend & data | [Supabase](https://supabase.com/) — Postgres, anonymous auth, Row Level Security                        |
+| Icons          | [Lucide React](https://lucide.dev/)                                                                     |
+| Validation     | [Zod](https://zod.dev/)                                                                                 |
+| Testing        | [Vitest](https://vitest.dev/), [React Testing Library](https://testing-library.com/react)               |
+| Forms          | [React Hook Form](https://react-hook-form.com/) — planned                                               |
+| Drag & drop    | [dnd-kit](https://dndkit.com/) — planned                                                                |
+| Dates          | [date-fns](https://date-fns.org/) — planned                                                             |
+| Deployment     | [Vercel](https://vercel.com/) — planned                                                                 |
 
 ## Screenshots
 
 _Screenshots will be added once the UI is implemented._
 
-| Board view | Task detail | Mobile view |
-| --- | --- | --- |
+| Board view    | Task detail   | Mobile view   |
+| ------------- | ------------- | ------------- |
 | _placeholder_ | _placeholder_ | _placeholder_ |
 
 ## Local setup
@@ -81,14 +88,14 @@ the Supabase SQL editor before running the app.
 
 ## Available scripts
 
-| Script | Description |
-| --- | --- |
-| `npm run dev` | Start the local development server |
-| `npm run build` | Type-check and build for production |
-| `npm run lint` | Run ESLint |
+| Script              | Description                                    |
+| ------------------- | ---------------------------------------------- |
+| `npm run dev`       | Start the local development server             |
+| `npm run build`     | Type-check and build for production            |
+| `npm run lint`      | Run ESLint                                     |
 | `npm run typecheck` | Run the TypeScript compiler in check-only mode |
-| `npm run test` | Run the test suite with Vitest |
-| `npm run format` | Format the codebase with Prettier |
+| `npm run test`      | Run the test suite with Vitest                 |
+| `npm run format`    | Format the codebase with Prettier              |
 
 ## Architecture summary
 
