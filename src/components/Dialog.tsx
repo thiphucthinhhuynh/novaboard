@@ -49,7 +49,7 @@ export function Dialog({ titleId, title, onClose, children }: DialogProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-lg rounded-xl border border-border-subtle bg-surface p-6 shadow-lg"
+        className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-y-auto rounded-xl border border-border-subtle bg-surface p-6 shadow-lg"
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 id={titleId} className="text-base font-semibold text-slate-900">

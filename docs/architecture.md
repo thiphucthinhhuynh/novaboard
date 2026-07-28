@@ -54,15 +54,22 @@ server layer that could be bypassed or misconfigured.
 - `features/board` — column layout, drag-and-drop orchestration.
 - `features/tasks` — task card, task form, task detail/edit, delete
   confirmation.
-- `features/filters` — search input and priority filter, operating on
-  already-fetched task state.
-- `features/statistics` — derived counts (total / completed / overdue)
-  from task state; no independent data fetching.
+- `features/filters` — pure `filterTasks`/`hasActiveFilters` logic plus the
+  `FilterBar` search + priority UI, operating entirely on already-fetched
+  task state; no independent data fetching.
+- `features/statistics` — `computeBoardStats` plus the `StatsBar` UI;
+  derived counts (total / completed / overdue) from the full task
+  collection, not a filtered subset.
 - `lib/supabase` — single centralized client instance and typed data-access
   functions; the only place Supabase is imported directly.
 - Zod schemas are colocated with the feature that owns them (e.g.
   `features/tasks/schemas.ts`) rather than a separate top-level `schemas`
   directory, consistent with the feature-oriented folder structure.
+- `features/tasks/dueDate.ts` holds the single due-date classification
+  utility (`classifyDueDate`), used by both `features/tasks/TaskCard.tsx`
+  (per-card badge) and `features/statistics/statistics.ts` (overdue count)
+  — kept in `tasks` rather than duplicated per consumer, since both need
+  the exact same overdue/today/soon/upcoming/completed rules.
 
 ## Database ownership model
 
@@ -95,6 +102,47 @@ background. If the write fails, the UI reverts the task to its previous
 column and surfaces an inline error/toast. This keeps the interaction
 feeling instant while avoiding silent, permanent state drift between the UI
 and the database.
+
+## Filtering and statistics strategy
+
+Search and priority filtering are client-side only over the guest's
+already-fetched task collection — no additional Supabase requests are
+fired per keystroke or filter change. `Board` derives `filteredTasks` and
+`stats` from the single canonical `tasks` array with `useMemo`, rather
+than keeping separate filtered/derived state in sync by hand:
+
+- `filteredTasks = filterTasks(tasks, filters)` feeds the column grouping
+  and per-column counts — filtering only changes what's *visible*.
+- `stats = computeBoardStats(tasks)` is computed from the full, unfiltered
+  `tasks` array — statistics intentionally never reflect the active
+  filters, so they update on every create/edit/delete/status-change (all
+  of which mutate `tasks`) but stay constant while the user is only
+  typing into search or changing the priority filter.
+
+The board distinguishes two empty states via `getBoardEmptyState`: a
+genuinely empty task collection ("no-tasks") versus filters matching
+nothing in an otherwise non-empty board ("no-results") — same underlying
+`tasks.length === 0` vs `filteredTasks.length === 0` check, but different
+copy and a different call to action (create a task vs. clear filters).
+
+## Layout: horizontal board scroll without page-level overflow
+
+The column row is the only element meant to scroll horizontally (via
+`overflow-x-auto`); the header and toolbar above it must stay fixed-width
+even on narrow viewports where the four columns don't fit. This requires
+two things working together, both easy to accidentally regress:
+
+- Every flex ancestor between the page root and the scrolling row needs
+  `min-width: 0` (Tailwind `min-w-0`) — flex items default to
+  `min-width: auto`, which refuses to shrink below the content's
+  min-content size and silently widens the whole page instead of letting
+  the inner `overflow-x-auto` element clip/scroll its own content.
+- `html, body { overflow-x: hidden }` (in `index.css`) is a defensive
+  backstop: even with `min-width: 0` set correctly, a nested
+  `overflow-x-auto` region's internal `scrollWidth` can still make
+  `documentElement.scrollWidth` read as wider than the viewport in some
+  cases, and this guarantees the page itself can never be panned
+  horizontally by a real user gesture regardless.
 
 ## Error-handling strategy
 

@@ -113,7 +113,49 @@ add high-value focused enhancements.
 - Search/filter/indicators/stats all work against real data
 - Test suite covers schema validation, filtering logic, and due-date logic
 
-**Status:** ⬜ Not started
+**Status:** ✅ Complete — live-verified. Search (case-insensitive, trimmed,
+title-only, no extra Supabase requests) and priority filtering compose
+together, with a distinct "no tasks match your search" state separate from
+the genuinely-empty-board state, and a per-column "no tasks match your
+filters" message when only some columns are affected. Due dates are
+classified by a single shared, tested utility
+(`features/tasks/dueDate.ts`) into none / overdue / due today / due soon /
+upcoming / completed, using `date-fns`'s `parseISO` so date-only values are
+read as local midnight rather than shifting a day under UTC parsing;
+completed tasks never show as overdue. Board statistics
+(`features/statistics/statistics.ts`) always describe the full task
+collection — filtering only changes what's visible, not what's counted —
+and update immediately on create/edit/delete/status-change since they're
+derived from the same canonical task state. 40 new tests were added (67
+total) covering due-date classification, search/filter logic (including
+the combined case and column mapping), the empty-vs-no-results decision,
+statistics, form behavior, and filter-bar keyboard interaction.
+
+A responsive/accessibility pass fixed a real bug found during live
+verification: a flexbox `min-width: auto` default let the whole page
+become horizontally scrollable (dragging the header and toolbar out of
+view) instead of only the board's column row, on any viewport narrower
+than the full column layout. Also added: dialogs cap their height and
+scroll internally so they never overflow a short mobile viewport, the
+loading skeleton respects `prefers-reduced-motion`, the loading state has
+an `aria-live` announcement, and the query-failure card is marked
+`role="alert"`.
+
+Live-verified end-to-end against the real Supabase project (automated
+browser verification) at desktop (1280px), tablet (768px), and mobile
+(375px) widths: existing CRUD, drag-and-drop (including dnd-kit's
+auto-scroll while dragging to an off-screen column), persistence, and the
+keyboard-accessible "Move to" alternative all still work; search and
+priority filtering (separately and combined) show the correct tasks;
+clearing filters restores everything; due-date badges render correctly
+and a completed task with a stale due date never shows an overdue
+warning; statistics update after create/edit/delete/status-change; the
+no-results and empty-board states are visually distinct; dialogs fit
+within the mobile viewport; a real wheel gesture over the header cannot
+pan the page horizontally at tablet/mobile widths; and the browser
+console showed no unexpected errors. RLS isolation was re-verified with a
+second independent guest session — it sees an empty board and direct REST
+reads/deletes against the first guest's task are rejected.
 
 ---
 
