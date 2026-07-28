@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -9,12 +9,22 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { AlertTriangle, LayoutGrid, Plus, UserRound } from 'lucide-react';
+import { AlertTriangle, LayoutGrid, Plus, SearchX, UserRound } from 'lucide-react';
 
 import { Toast } from '@/components/Toast';
 import { useAuth } from '@/features/auth/AuthContext';
+import { getBoardEmptyState } from '@/features/board/boardEmptyState';
 import { BoardSkeleton } from '@/features/board/BoardSkeleton';
 import { Column } from '@/features/board/Column';
+import {
+  DEFAULT_FILTERS,
+  filterTasks,
+  hasActiveFilters,
+  type TaskFilters,
+} from '@/features/filters/filters';
+import { FilterBar } from '@/features/filters/FilterBar';
+import { computeBoardStats } from '@/features/statistics/statistics';
+import { StatsBar } from '@/features/statistics/StatsBar';
 import { DeleteConfirmDialog } from '@/features/tasks/DeleteConfirmDialog';
 import { TaskCard } from '@/features/tasks/TaskCard';
 import { TaskFormDialog } from '@/features/tasks/TaskFormDialog';
@@ -30,11 +40,21 @@ type DialogState =
 
 export function Board() {
   const auth = useAuth();
-  const { loadState, tasks, feedback, dismissFeedback, reload, createTask, editTask, removeTask, moveTask } =
-    useTasks();
+  const {
+    loadState,
+    tasks,
+    feedback,
+    dismissFeedback,
+    reload,
+    createTask,
+    editTask,
+    removeTask,
+    moveTask,
+  } = useTasks();
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [sessionLost, setSessionLost] = useState(false);
+  const [filters, setFilters] = useState<TaskFilters>(DEFAULT_FILTERS);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -53,7 +73,14 @@ export function Board() {
     useSensor(KeyboardSensor),
   );
 
-  const grouped = groupTasksByStatus(tasks);
+  // Statistics always describe the full task collection; filtering only
+  // changes what's visible on the board, not what's counted.
+  const stats = useMemo(() => computeBoardStats(tasks), [tasks]);
+  const filteredTasks = useMemo(() => filterTasks(tasks, filters), [tasks, filters]);
+  const grouped = useMemo(() => groupTasksByStatus(filteredTasks), [filteredTasks]);
+  const filtersActive = hasActiveFilters(filters);
+  const emptyState =
+    loadState.status === 'ready' ? getBoardEmptyState(tasks.length, filteredTasks.length) : 'none';
 
   function handleDragStart(event: DragStartEvent) {
     const task = tasks.find((item) => item.id === event.active.id);
@@ -73,7 +100,9 @@ export function Board() {
         <div className="w-full max-w-sm rounded-xl border border-border-subtle bg-surface p-6 text-center shadow-sm">
           <AlertTriangle className="mx-auto size-6 text-red-500" aria-hidden="true" />
           <h1 className="mt-3 text-base font-semibold text-slate-900">Your session ended</h1>
-          <p className="mt-1 text-sm text-slate-500">Reload the page to start a new guest session.</p>
+          <p className="mt-1 text-sm text-slate-500">
+            Reload the page to start a new guest session.
+          </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
@@ -87,7 +116,11 @@ export function Board() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface-muted">
+    <div className="flex min-h-dvh min-w-0 flex-col bg-surface-muted">
+      <p className="sr-only" role="status">
+        {loadState.status === 'loading' ? 'Loading your tasks…' : null}
+      </p>
+
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-surface px-4 py-4 sm:px-6">
         <div className="flex items-center gap-2">
           <LayoutGrid className="size-5 text-accent" aria-hidden="true" />
@@ -111,14 +144,26 @@ export function Board() {
         </div>
       </header>
 
-      <main className="flex-1 py-4">
+      {loadState.status === 'ready' && tasks.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-surface px-4 py-3 sm:px-6">
+          <FilterBar filters={filters} onChange={setFilters} />
+          <StatsBar stats={stats} />
+        </div>
+      )}
+
+      <main className="min-w-0 flex-1 py-4">
         {loadState.status === 'loading' && <BoardSkeleton />}
 
         {loadState.status === 'error' && (
           <div className="flex flex-1 items-center justify-center px-4 py-16">
-            <div className="w-full max-w-sm rounded-xl border border-border-subtle bg-surface p-6 text-center shadow-sm">
+            <div
+              role="alert"
+              className="w-full max-w-sm rounded-xl border border-border-subtle bg-surface p-6 text-center shadow-sm"
+            >
               <AlertTriangle className="mx-auto size-6 text-red-500" aria-hidden="true" />
-              <h2 className="mt-3 text-base font-semibold text-slate-900">Couldn&apos;t load your tasks</h2>
+              <h2 className="mt-3 text-base font-semibold text-slate-900">
+                Couldn&apos;t load your tasks
+              </h2>
               <p className="mt-1 text-sm text-slate-500">{loadState.message}</p>
               <button
                 type="button"
@@ -131,12 +176,14 @@ export function Board() {
           </div>
         )}
 
-        {loadState.status === 'ready' && tasks.length === 0 && (
+        {emptyState === 'no-tasks' && (
           <div className="flex flex-1 items-center justify-center px-4 py-16">
             <div className="max-w-sm text-center">
               <LayoutGrid className="mx-auto size-8 text-slate-300" aria-hidden="true" />
               <h2 className="mt-3 text-base font-semibold text-slate-900">Your board is empty</h2>
-              <p className="mt-1 text-sm text-slate-500">Create your first task to get your board moving.</p>
+              <p className="mt-1 text-sm text-slate-500">
+                Create your first task to get your board moving.
+              </p>
               <button
                 type="button"
                 onClick={() => setDialog({ type: 'create', status: 'todo' })}
@@ -149,7 +196,28 @@ export function Board() {
           </div>
         )}
 
-        {loadState.status === 'ready' && tasks.length > 0 && (
+        {emptyState === 'no-results' && (
+          <div className="flex flex-1 items-center justify-center px-4 py-16">
+            <div className="max-w-sm text-center">
+              <SearchX className="mx-auto size-8 text-slate-300" aria-hidden="true" />
+              <h2 className="mt-3 text-base font-semibold text-slate-900">
+                No tasks match your search
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Try a different title or clear your filters.
+              </p>
+              <button
+                type="button"
+                onClick={() => setFilters(DEFAULT_FILTERS)}
+                className="mt-4 inline-flex items-center justify-center rounded-lg border border-border-subtle bg-surface px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                Clear search and filters
+              </button>
+            </div>
+          </div>
+        )}
+
+        {emptyState === 'none' && (
           <DndContext
             sensors={sensors}
             onDragStart={handleDragStart}
@@ -162,6 +230,7 @@ export function Board() {
                   key={column.status}
                   column={column}
                   tasks={grouped[column.status]}
+                  hasActiveFilters={filtersActive}
                   onAddTask={(status) => setDialog({ type: 'create', status })}
                   onEditTask={(task) => setDialog({ type: 'edit', task })}
                   onDeleteTask={(task) => setDialog({ type: 'delete', task })}
@@ -171,7 +240,13 @@ export function Board() {
             </div>
             <DragOverlay>
               {activeTask && (
-                <TaskCard task={activeTask} onEdit={() => {}} onDelete={() => {}} onMove={() => {}} isOverlay />
+                <TaskCard
+                  task={activeTask}
+                  onEdit={() => {}}
+                  onDelete={() => {}}
+                  onMove={() => {}}
+                  isOverlay
+                />
               )}
             </DragOverlay>
           </DndContext>

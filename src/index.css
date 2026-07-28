@@ -11,6 +11,15 @@
   --color-border-subtle: #e2e8f0;
 }
 
+html,
+body {
+  /* The board owns horizontal scrolling internally (see the column row's
+     overflow-x-auto); the page itself must never scroll horizontally,
+     even if a nested flex/grid child's layout box briefly reports a wider
+     scrollWidth than the viewport. */
+  overflow-x: hidden;
+}
+
 body {
   font-family: var(--font-sans);
 }

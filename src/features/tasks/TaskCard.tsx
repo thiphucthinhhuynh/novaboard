@@ -1,7 +1,17 @@
+import type { ComponentType } from 'react';
 import type { DraggableAttributes, DraggableSyntheticListeners } from '@dnd-kit/core';
 import { format, parseISO } from 'date-fns';
-import { GripVertical, Pencil, Trash2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  Calendar,
+  Clock,
+  GripVertical,
+  Pencil,
+  Trash2,
+  type LucideProps,
+} from 'lucide-react';
 
+import { classifyDueDate, type DueDateCategory } from '@/features/tasks/dueDate';
 import { BOARD_COLUMNS } from '@/features/tasks/taskBoard';
 import type { Task, TaskPriority, TaskStatus } from '@/features/tasks/types';
 
@@ -10,6 +20,24 @@ const PRIORITY_STYLES: Record<TaskPriority, { label: string; className: string }
   normal: { label: 'Normal', className: 'bg-blue-50 text-blue-700' },
   high: { label: 'High', className: 'bg-red-50 text-red-700' },
 };
+
+const DUE_DATE_STYLES: Record<
+  Exclude<DueDateCategory, 'none'>,
+  { icon: ComponentType<LucideProps>; className: string }
+> = {
+  overdue: { icon: AlertTriangle, className: 'text-red-600' },
+  today: { icon: Clock, className: 'text-amber-600' },
+  soon: { icon: Clock, className: 'text-blue-600' },
+  upcoming: { icon: Calendar, className: 'text-slate-400' },
+  completed: { icon: Calendar, className: 'text-slate-400' },
+};
+
+function dueDateLabel(category: Exclude<DueDateCategory, 'none'>, dueDate: string): string {
+  const formatted = format(parseISO(dueDate), 'MMM d, yyyy');
+  if (category === 'overdue') return `Overdue · ${formatted}`;
+  if (category === 'today') return 'Due today';
+  return formatted;
+}
 
 export interface TaskCardProps {
   task: Task;
@@ -24,9 +52,20 @@ export interface TaskCardProps {
   isOverlay?: boolean;
 }
 
-export function TaskCard({ task, onEdit, onDelete, onMove, dragHandleProps, isOverlay }: TaskCardProps) {
+export function TaskCard({
+  task,
+  onEdit,
+  onDelete,
+  onMove,
+  dragHandleProps,
+  isOverlay,
+}: TaskCardProps) {
   const priority = PRIORITY_STYLES[task.priority];
   const otherColumns = BOARD_COLUMNS.filter((column) => column.status !== task.status);
+  const dueDateCategory = classifyDueDate(task.due_date, task.status);
+  const dueDateBadge =
+    task.due_date && dueDateCategory !== 'none' ? DUE_DATE_STYLES[dueDateCategory] : null;
+  const DueDateIcon = dueDateBadge?.icon;
 
   return (
     <div
@@ -49,15 +88,22 @@ export function TaskCard({ task, onEdit, onDelete, onMove, dragHandleProps, isOv
         <div className="min-w-0 flex-1">
           <h3 className="break-words text-sm font-medium text-slate-900">{task.title}</h3>
           {task.description && (
-            <p className="mt-1 line-clamp-2 break-words text-xs text-slate-500">{task.description}</p>
+            <p className="mt-1 line-clamp-2 break-words text-xs text-slate-500">
+              {task.description}
+            </p>
           )}
 
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${priority.className}`}>
               {priority.label}
             </span>
-            {task.due_date && (
-              <span className="text-xs text-slate-400">{format(parseISO(task.due_date), 'MMM d, yyyy')}</span>
+            {task.due_date && dueDateBadge && DueDateIcon && (
+              <span
+                className={`inline-flex items-center gap-1 text-xs font-medium ${dueDateBadge.className}`}
+              >
+                <DueDateIcon className="size-3.5" aria-hidden="true" />
+                {dueDateLabel(dueDateCategory as Exclude<DueDateCategory, 'none'>, task.due_date)}
+              </span>
             )}
           </div>
         </div>

@@ -10,10 +10,10 @@ real database with per-user data isolation, no account creation required.
 
 ## Status
 
-🚧 **In development.** Anonymous guest authentication and the core task
-board — create, edit, delete, and drag-and-drop across columns, fully
-persisted in Supabase — are implemented and live-verified. Search,
-filtering, and board statistics are planned for a later milestone. See
+🚧 **In development.** Anonymous guest authentication, the core task board,
+and a polish/enhancements pass — search, priority filtering, due-date
+indicators, and board statistics — are implemented and live-verified.
+Deployment is the only milestone left. See
 [docs/roadmap.md](docs/roadmap.md) for milestone-by-milestone progress.
 
 ## Feature highlights
@@ -25,12 +25,17 @@ filtering, and board statistics are planned for a later milestone. See
 - Create, edit, and delete tasks with title, description, priority, and due
   date
 - Optimistic status updates that roll back automatically if a save fails
+- Search by title and filter by priority, combinable, with a distinct
+  "no results" state separate from a genuinely empty board
+- Due-date indicators (overdue, due today, due soon, upcoming) using an
+  icon-plus-text badge so status never depends on color alone; completed
+  tasks never show as overdue
+- At-a-glance board summary — total, completed, and overdue counts — that
+  always reflects your full task collection, independent of active filters
 - Clear loading, empty (board-level and per-column), and error states
   throughout, with retry on failed queries and inline success/error toasts
-- Responsive layout — horizontally scrollable columns on small screens
-
-_Planned for a later milestone: search by title, filter by priority,
-due-soon / overdue indicators, and board statistics._
+- Responsive layout — horizontally scrollable columns on small screens,
+  with dialogs that stay within the viewport on short mobile screens
 
 ## Tech stack
 

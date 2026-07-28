@@ -8,13 +8,22 @@ import type { Task, TaskStatus } from '@/features/tasks/types';
 interface ColumnProps {
   column: BoardColumn;
   tasks: Task[];
+  hasActiveFilters: boolean;
   onAddTask: (status: TaskStatus) => void;
   onEditTask: (task: Task) => void;
   onDeleteTask: (task: Task) => void;
   onMoveTask: (task: Task, status: TaskStatus) => void;
 }
 
-export function Column({ column, tasks, onAddTask, onEditTask, onDeleteTask, onMoveTask }: ColumnProps) {
+export function Column({
+  column,
+  tasks,
+  hasActiveFilters,
+  onAddTask,
+  onEditTask,
+  onDeleteTask,
+  onMoveTask,
+}: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: column.status });
 
   return (
@@ -45,7 +54,9 @@ export function Column({ column, tasks, onAddTask, onEditTask, onDeleteTask, onM
       >
         {tasks.length === 0 ? (
           <p className="mt-2 px-2 text-center text-xs text-slate-400">
-            No tasks yet. Drop a task here or use the + button to add one.
+            {hasActiveFilters
+              ? 'No tasks match your filters.'
+              : 'No tasks yet. Drop a task here or use the + button to add one.'}
           </p>
         ) : (
           tasks.map((task) => (
