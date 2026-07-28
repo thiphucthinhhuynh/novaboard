@@ -10,23 +10,27 @@ real database with per-user data isolation, no account creation required.
 
 ## Status
 
-🚧 **In development.** The project foundation, Supabase client, and
-anonymous guest authentication are implemented. The task board itself is
-not built yet. See [docs/roadmap.md](docs/roadmap.md) for milestone-by-
-milestone progress.
+🚧 **In development.** Anonymous guest authentication and the core task
+board — create, edit, delete, and drag-and-drop across columns, fully
+persisted in Supabase — are implemented and live-verified. Search,
+filtering, and board statistics are planned for a later milestone. See
+[docs/roadmap.md](docs/roadmap.md) for milestone-by-milestone progress.
 
 ## Feature highlights
 
 - Instant anonymous guest session — no sign-up, no password, your board is
   private to you from the first visit
-- Drag-and-drop board across **To Do → In Progress → In Review → Done**
+- Drag-and-drop board across **To Do → In Progress → In Review → Done**,
+  with a keyboard-accessible "Move to" alternative to pointer dragging
 - Create, edit, and delete tasks with title, description, priority, and due
   date
-- Search by title and filter by priority
-- Due-soon / overdue indicators on task cards
-- At-a-glance board statistics (total, completed, overdue)
+- Optimistic status updates that roll back automatically if a save fails
+- Clear loading, empty (board-level and per-column), and error states
+  throughout, with retry on failed queries and inline success/error toasts
 - Responsive layout — horizontally scrollable columns on small screens
-- Clear loading, empty, and error states throughout
+
+_Planned for a later milestone: search by title, filter by priority,
+due-soon / overdue indicators, and board statistics._
 
 ## Tech stack
 
@@ -38,9 +42,9 @@ milestone progress.
 | Icons          | [Lucide React](https://lucide.dev/)                                                                     |
 | Validation     | [Zod](https://zod.dev/)                                                                                 |
 | Testing        | [Vitest](https://vitest.dev/), [React Testing Library](https://testing-library.com/react)               |
-| Forms          | [React Hook Form](https://react-hook-form.com/) — planned                                               |
-| Drag & drop    | [dnd-kit](https://dndkit.com/) — planned                                                                |
-| Dates          | [date-fns](https://date-fns.org/) — planned                                                             |
+| Forms          | [React Hook Form](https://react-hook-form.com/)                                                        |
+| Drag & drop    | [dnd-kit](https://dndkit.com/)                                                                          |
+| Dates          | [date-fns](https://date-fns.org/)                                                                       |
 | Deployment     | [Vercel](https://vercel.com/) — planned                                                                 |
 
 ## Screenshots
@@ -126,6 +130,6 @@ _Link will be added once the app is deployed: `<deployment-url-placeholder>`_
 - Custom labels/tags with board filtering
 - Realtime multi-tab sync via Supabase Realtime
 
-## Author
+## License
 
-**Thi Phuc Thinh Huynh**
+MIT License

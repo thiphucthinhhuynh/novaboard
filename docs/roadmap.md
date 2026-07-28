@@ -21,7 +21,7 @@ direction before any implementation begins.
   internally consistent
 - No application code or dependencies installed yet
 
-**Status:** ✅ In review
+**Status:** ✅ Complete
 
 ---
 
@@ -42,13 +42,10 @@ direction before any implementation begins.
 - Two guest sessions cannot see each other's rows (verified manually)
 - No service role key present anywhere in the frontend
 
-**Status:** 🔶 Code complete, pending live verification — the frontend
-foundation, centralized Supabase client, Zod-based env validation, and the
-guest session hook/loading/error states are implemented and covered by a
-passing build/lint/test run. Creating the actual Supabase project,
-applying `schema.sql`, enabling anonymous sign-in, and confirming
-two-guest row isolation against a live database are manual steps still to
-be done with real credentials.
+**Status:** ✅ Complete — live-verified. The Supabase project is live,
+`schema.sql` is applied, anonymous sign-in is enabled, and a guest session
+is created and restored automatically. Two-guest row isolation was
+confirmed against the live database.
 
 ---
 
@@ -67,7 +64,29 @@ and viewed by column, fully persisted in Supabase.
 - All task CRUD operations persist correctly and reload correctly
 - Loading and error states are visible and understandable
 
-**Status:** ⬜ Not started
+**Status:** ✅ Complete — live-verified. The board implements all four
+columns (`todo` / `in_progress` / `in_review` / `done`) backed directly by
+`public.tasks`, with create, edit, delete (with confirmation), and
+dnd-kit drag-and-drop between columns, all persisted through the typed
+data-access layer in `lib/supabase/tasks.ts`. Drag-and-drop uses an
+optimistic status update with rollback on failure, and every task card
+also exposes a keyboard-operable "Move to" select as an accessible
+alternative to pointer dragging. Loading (skeleton), empty (board-level
+and per-column), query-failure (retryable), and inline success/error
+toast states are all implemented. 27 unit/interaction tests cover the Zod
+form schema, column-mapping logic, optimistic rollback behavior, and
+form/loading/empty states (`npm run test`).
+
+Live-verified end-to-end against the real Supabase project (automated
+browser verification): a guest can create, edit, drag between columns,
+and delete a task, with every change persisting across a full page
+reload; the initial empty-board state and the retryable query-failure
+state both render correctly; the browser console showed no unexpected
+errors. RLS isolation was verified with two independent guest sessions —
+a second guest cannot see the first guest's task in the UI, and direct
+REST calls attempting to read, update, or delete the first guest's task
+from the second guest's session were rejected (zero rows affected),
+leaving the original task unchanged.
 
 ---
 

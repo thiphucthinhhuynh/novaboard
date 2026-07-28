@@ -60,8 +60,9 @@ server layer that could be bypassed or misconfigured.
   from task state; no independent data fetching.
 - `lib/supabase` — single centralized client instance and typed data-access
   functions; the only place Supabase is imported directly.
-- `schemas` — Zod schemas shared between form validation and type
-  inference.
+- Zod schemas are colocated with the feature that owns them (e.g.
+  `features/tasks/schemas.ts`) rather than a separate top-level `schemas`
+  directory, consistent with the feature-oriented folder structure.
 
 ## Database ownership model
 
@@ -70,6 +71,11 @@ Every row in `tasks` has a `user_id` set to the creating guest's
 override — ownership is strictly one row, one guest user. This keeps the
 authorization model reducible to a single predicate everywhere:
 `auth.uid() = user_id`.
+
+The frontend's insert calls never include `user_id` in the payload at
+all — the column defaults to `auth.uid()` in `schema.sql`, so there is no
+caller-provided value to spoof in the first place, not just one that gets
+overwritten.
 
 ## RLS security model
 
