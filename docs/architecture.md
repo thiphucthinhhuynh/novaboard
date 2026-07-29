@@ -15,6 +15,18 @@ Browser (React + TypeScript)
    └── Supabase Postgres  (tasks table, RLS-enforced access)
 ```
 
+## Deployment topology
+
+NovaBoard is deployed to Vercel as a static build (`vite build` → the
+`dist/` directory) — there is no server-rendering, serverless function, or
+edge middleware layer. `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+are supplied as Vercel project environment variables and inlined into the
+client bundle at build time, the same mechanism as local development's
+`.env` file. Because the app has a single route (`/`) with no
+client-side router, there's no SPA-fallback rewrite configuration to
+maintain — a refresh always re-requests `/`, which always resolves to
+`index.html`.
+
 ## Why the frontend talks directly to Supabase
 
 For a solo, small-scope project, an intermediary API would duplicate logic

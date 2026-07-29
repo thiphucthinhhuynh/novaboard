@@ -5,6 +5,9 @@ clear Definition of Done and must be reviewed before moving to the next one.
 Anything not listed as in-scope is explicitly out of scope for this project
 unless scope is deliberately expanded later.
 
+**Overall status:** ✅ All four planned milestones are complete. NovaBoard
+is deployed and live-verified at https://novaboard-kanban.vercel.app.
+
 ## Milestone 0 — Planning and Foundation
 
 **Goal:** Establish the project plan, documentation, schema, and design
@@ -173,4 +176,51 @@ reads/deletes against the first guest's task are rejected.
 - Live URL works end-to-end for a fresh anonymous visitor
 - README and architecture docs reflect the final implementation
 
-**Status:** ⬜ Not started
+**Status:** ✅ Complete — deployed and live-verified. NovaBoard is live on
+Vercel at https://novaboard-kanban.vercel.app. Pre-deployment checks all
+passed (`typecheck`, `lint`, 67/67 tests, `build`), and the production
+build was inspected directly (both the local build and the actual
+deployed bundle): only the public Supabase project URL and anon key are
+present, no service-role key or other secret is referenced anywhere in
+the client, and no `localhost`-only URLs are relied on. No source changes
+were required — the project was already Vercel-ready, and the app's
+single route (`/`) needs no SPA-rewrite configuration for refresh to
+work.
+
+Production verification (automated browser testing against the live URL,
+a fresh anonymous session): the app loads over HTTPS with no blank
+screen or environment error; anonymous guest sign-in succeeds and a
+refresh restores the same guest session; create, edit, delete, pointer
+drag-and-drop, and the keyboard-accessible "Move to" alternative all
+work, with every change persisting across a full reload; search,
+priority filtering, and the combined case all show the correct tasks;
+due-date badges are correct and a completed task never shows as overdue;
+board statistics update correctly after every change; the no-results and
+empty-board states are visually distinct; desktop (1280px), tablet
+(768px), and mobile (375px, including dialogs staying within the
+viewport and the page itself never scrolling horizontally) all render
+correctly; the browser console showed no unexpected errors and no
+requests failed. RLS isolation was re-verified against the live database
+with a second independent guest session — it sees an empty board, and
+direct REST reads, updates, and deletes against the first guest's task
+from the second guest's session were all rejected (zero rows affected),
+leaving the original task unchanged. All test data created during
+verification was deleted afterward, leaving the live app's task
+collection empty for real visitors.
+
+README, this roadmap, and the architecture doc are finalized to reflect
+the deployed state, including two live-deployment screenshots
+(`docs/screenshots/board-desktop.png`, `board-mobile.png`) captured with
+fictional sample tasks, with the guest-id badge hidden for the capture.
+
+**Post-deployment URL update:** the canonical production URL later
+changed from `novaboard-ashen.vercel.app` to
+`https://novaboard-kanban.vercel.app` (same underlying Vercel deployment
+and Supabase project — a domain change, not a redeploy). Every public
+reference to the old URL was updated. A focused smoke test against the
+new domain confirmed: HTTPS load succeeds, no blank screen or
+environment-variable error, anonymous guest sign-in succeeds, the board
+renders, no unexpected console errors or failed requests, and the domain
+resolves to the current production deployment. The full 27-check
+production verification above was performed against the original URL and
+was not re-run in full against the new domain.
