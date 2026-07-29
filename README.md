@@ -189,13 +189,6 @@ is only ever imported from `lib/supabase`.
 - Realtime multi-tab sync via Supabase Realtime
 - Code-splitting the production bundle
 
-## Author
-
-**Thi Phuc Thinh Huynh**
-
-- GitHub: `<github-profile-placeholder>`
-- LinkedIn: `<linkedin-profile-placeholder>`
-
 ## License
 
 MIT License
