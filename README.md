@@ -1,20 +1,22 @@
 # NovaBoard
 
-![Status](https://img.shields.io/badge/status-in%20development-blue)
-
-[![Tech Stack](https://skillicons.dev/icons?i=ts,react,supabase,tailwind)](https://skillicons.dev)
+[![Tech Stack](https://skillicons.dev/icons?i=ts,react,supabase,tailwind,vercel)](https://skillicons.dev)
 
 A polished, personal Kanban task board. Create tasks, drag them across
 workflow stages, and keep track of priority and due dates — all backed by a
 real database with per-user data isolation, no account creation required.
 
-## Status
+## Live demo
 
-🚧 **In development.** Anonymous guest authentication, the core task board,
-and a polish/enhancements pass — search, priority filtering, due-date
-indicators, and board statistics — are implemented and live-verified.
-Deployment is the only milestone left. See
-[docs/roadmap.md](docs/roadmap.md) for milestone-by-milestone progress.
+🔗 [novaboard-kanban.vercel.app](https://novaboard-kanban.vercel.app)
+
+## Screenshots
+
+<!-- Captured against the live deployment with fictional sample tasks. -->
+
+| Board view                                                                 | Mobile view                                                              |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| ![NovaBoard desktop view with four columns of sample tasks](docs/screenshots/board-desktop.png) | ![NovaBoard mobile view showing the To Do column](docs/screenshots/board-mobile.png) |
 
 ## Feature highlights
 
@@ -50,15 +52,7 @@ Deployment is the only milestone left. See
 | Forms          | [React Hook Form](https://react-hook-form.com/)                                                        |
 | Drag & drop    | [dnd-kit](https://dndkit.com/)                                                                          |
 | Dates          | [date-fns](https://date-fns.org/)                                                                       |
-| Deployment     | [Vercel](https://vercel.com/) — planned                                                                 |
-
-## Screenshots
-
-_Screenshots will be added once the UI is implemented._
-
-| Board view    | Task detail   | Mobile view   |
-| ------------- | ------------- | ------------- |
-| _placeholder_ | _placeholder_ | _placeholder_ |
+| Deployment     | [Vercel](https://vercel.com/)                                                                           |
 
 ## Local setup
 
@@ -115,18 +109,77 @@ architecture small while still enforcing per-user data isolation at the
 database layer. See [docs/architecture.md](docs/architecture.md) for the
 full breakdown of data flow, component boundaries, and tradeoffs.
 
-## Security summary
+## Security and RLS summary
 
-- Row Level Security is enabled on every user-owned table
-- Explicit `SELECT` / `INSERT` / `UPDATE` / `DELETE` policies scope every row
-  to `auth.uid()`
-- The frontend only ever uses the public anon key; the service role key is
-  never generated into client code or committed
+- Row Level Security is enabled on `public.tasks`, the only user-owned table
+- Four explicit policies (`SELECT`, `INSERT`, `UPDATE`, `DELETE`), each
+  independently scoped to `auth.uid() = user_id`, rather than one combined
+  policy — keeps every operation's authorization intent explicit and
+  auditable
+- `user_id` defaults to `auth.uid()` at the database level and is never
+  included in insert payloads from the client, so there's no
+  caller-provided value to spoof in the first place
+- The frontend only ever uses the public anon key; a service-role key is
+  never generated into client code, committed, or required
 - All task input is validated with Zod before it reaches the database
+- Verified with two independent anonymous guest sessions: a second guest
+  cannot see, update, or delete a task owned by the first, including via
+  direct REST calls that bypass the UI entirely
 
-## Live deployment
+## Testing
 
-_Link will be added once the app is deployed: `<deployment-url-placeholder>`_
+67 automated tests (Vitest + React Testing Library), focused on business
+logic and regressions rather than coverage percentage:
+
+- Zod form-schema validation (trimming, length limits, required fields)
+- Task-to-column mapping and status-update helpers
+- Optimistic drag-and-drop update and rollback-on-failure logic
+- Due-date classification (overdue / due today / due soon / upcoming /
+  completed) with deterministic, mocked dates
+- Search and priority filtering, including the combined case and the
+  empty-board-vs-no-results decision
+- Board statistics
+- Form interaction behavior (validation errors, duplicate-submit
+  prevention, value preservation on failure)
+- Filter bar keyboard/interaction behavior
+
+Run locally with `npm run test`.
+
+## Responsive and accessibility highlights
+
+- Horizontally scrollable columns on narrow screens, with the page itself
+  never scrolling horizontally — only the board's column row does
+- Dialogs cap their height and scroll internally so they never overflow a
+  short mobile viewport
+- Every drag-and-drop interaction has a keyboard-operable equivalent (a
+  "Move to" select on each task card) — dragging is never required
+- Visible focus outlines on every interactive element
+- Due-date status is conveyed with an icon and text label, never color
+  alone
+- Loading and query-failure states are announced to assistive technology
+  (`aria-live` / `role="alert"`); the loading skeleton respects
+  `prefers-reduced-motion`
+
+## Project structure
+
+```
+src/
+  app/            App root composition
+  components/     Small shared UI primitives (Dialog, Toast)
+  features/
+    auth/         Guest session bootstrap, loading/error gate
+    board/        Column layout, drag-and-drop orchestration, empty states
+    tasks/        Types, Zod schema, data access, card, form, due-date logic
+    filters/      Search + priority filter logic and UI
+    statistics/   Board summary counts and UI
+  lib/
+    env.ts        Environment variable validation
+    supabase/     Supabase client + typed data-access functions
+supabase/schema.sql  Database schema, indexes, and RLS policies
+```
+
+Each feature is self-contained (types, logic, and UI colocated); Supabase
+is only ever imported from `lib/supabase`.
 
 ## Future improvements
 
@@ -134,6 +187,14 @@ _Link will be added once the app is deployed: `<deployment-url-placeholder>`_
 - Team members and multi-assignee support
 - Custom labels/tags with board filtering
 - Realtime multi-tab sync via Supabase Realtime
+- Code-splitting the production bundle
+
+## Author
+
+**Thi Phuc Thinh Huynh**
+
+- GitHub: `<github-profile-placeholder>`
+- LinkedIn: `<linkedin-profile-placeholder>`
 
 ## License
 
